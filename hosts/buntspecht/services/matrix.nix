@@ -84,6 +84,7 @@
 
   services.lk-jwt-service = {
     enable = true;
+    port = 7890;
     livekitUrl = "wss://matrix.mvogel.dev/livekit/sfu";
     keyFile = config.sops.secrets.livekit-keyfile.path;
   };

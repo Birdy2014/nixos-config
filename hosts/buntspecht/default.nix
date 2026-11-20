@@ -12,6 +12,7 @@
     ../../secrets/buntspecht-seidenschwanz.nix
     ../../secrets/buntspecht.nix
     ./borg.nix
+    ./crowdsec.nix
     ./filesystems.nix
     ./geoblock.nix
     ./network.nix
@@ -49,9 +50,13 @@
     443
   ];
 
-  services.nginx.commonHttpConfig = ''
-    access_log off;
-  '';
+  services.logrotate.settings.nginx = {
+    frequency = "daily";
+    rotate = 4;
+    compress = false;
+  };
+
+  services.nginx.logError = "/var/log/nginx/error.log";
 
   services.postgresql = {
     enable = true;
