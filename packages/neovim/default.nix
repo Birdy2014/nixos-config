@@ -13,7 +13,6 @@
   nixd,
   bash-language-server,
   clang-tools,
-  typescript-language-server,
   pyright,
   withAllTreesitterGrammars ? false,
   waylandSupport ? true,
@@ -45,7 +44,6 @@ wrapNeovimUnstable neovim-unwrapped {
         nixd
         bash-language-server
         clang-tools
-        typescript-language-server
         pyright
       ]
     )

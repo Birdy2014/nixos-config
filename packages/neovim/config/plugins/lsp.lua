@@ -132,7 +132,7 @@ function start_config(bufnr, config)
     })
 end
 
-local enabled_lsps = { "clangd", "pyright", "rust_analyzer", "ts_ls", "bashls", "texlab", "nixd", "zls" }
+local enabled_lsps = { "clangd", "pyright", "rust_analyzer", "tsc", "bashls", "texlab", "nixd", "zls" }
 local direnv = require("direnv-nvim")
 direnv.setup({
     async = true,
