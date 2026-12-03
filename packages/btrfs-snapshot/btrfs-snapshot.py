@@ -7,7 +7,6 @@ import re
 import subprocess
 import json
 
-
 DATE_FORMAT = "%Y%m%dT%H%M"
 
 

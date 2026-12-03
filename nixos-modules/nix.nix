@@ -58,6 +58,12 @@
       options = "--delete-older-than 30d";
     };
 
+    # Needed for Zotero
+    # TODO: Remove when https://github.com/NixOS/nixpkgs/pull/597052 arrives
+    nixpkgs.config.permittedInsecurePackages = [
+      "firefox-esr-140-bin-unwrapped-140.17.0esr"
+    ];
+
     nixpkgs.config.allowUnfree = true;
 
     nixpkgs.overlays = [ inputs.self.overlays.default ];

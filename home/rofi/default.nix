@@ -3,7 +3,6 @@
 {
   programs.rofi = {
     enable = true;
-    font = "monospace 12";
 
     theme = "${pkgs.writeText "rofi-theme.rasi" (
       with config.my.theme;
@@ -23,8 +22,9 @@
       ''
     )}";
 
-    terminal = "foot";
-    extraConfig = {
+    settings = {
+      terminal = "foot";
+      font = "monospace 12";
       modi = "combi,drun,run,ssh";
       combi-modes = "drun,ssh,window";
       show-icons = true;

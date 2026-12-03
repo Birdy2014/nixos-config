@@ -3,7 +3,6 @@ import os
 import ldap
 from django_auth_ldap.config import LDAPSearch, GroupOfUniqueNamesType
 
-
 # Reduce the ldap timeout so it doesn't hang forever if the connection
 # to the ldap server fails.
 ldap.set_option(ldap.OPT_NETWORK_TIMEOUT, 5)
@@ -54,7 +53,6 @@ AUTH_LDAP_REQUIRE_GROUP = getenv_required("AUTH_LDAP_REQUIRE_GROUP")
 #
 
 from .settings import *
-
 
 # The Paperless mobile app fails if only the LDAPBackend is available
 AUTHENTICATION_BACKENDS.insert(2, "django_auth_ldap.backend.LDAPBackend")

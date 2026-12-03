@@ -85,6 +85,7 @@
       };
 
       home.pointerCursor = {
+        enable = true;
         name = "LyraX-cursors";
         size = 24;
         package = pkgsSelf.lyrax-cursors;

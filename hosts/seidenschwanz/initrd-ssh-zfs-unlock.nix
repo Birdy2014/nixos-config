@@ -4,22 +4,19 @@
   boot.initrd = {
     kernelModules = [ "r8169" ];
 
-    systemd = {
-      enable = true;
-      network =
-        let
-          stage2 = config.systemd.network;
-        in
-        {
-          enable = true;
-          links = {
-            inherit (stage2.links) "10-lan";
-          };
-          networks = {
-            inherit (stage2.networks) "10-lan";
-          };
+    systemd.network =
+      let
+        stage2 = config.systemd.network;
+      in
+      {
+        enable = true;
+        links = {
+          inherit (stage2.links) "10-lan";
         };
-    };
+        networks = {
+          inherit (stage2.networks) "10-lan";
+        };
+      };
 
     secrets = {
       "/etc/ssh/initrd_ssh_host_ed25519_key" = "/etc/ssh/initrd_ssh_host_ed25519_key";

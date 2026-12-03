@@ -19,7 +19,6 @@
     ./podman.nix
     ./proxy.nix
     ./pull-deploy.nix
-    ./scan.nix
     ./smartd.nix
     ./ssh.nix
     ./tmux

@@ -33,7 +33,6 @@
   services.displayManager.sddm.enable = true;
 
   # remove unnecessary packages installed by services.desktopManager.plasma6.enable
-  environment.plasma6.excludePackages = [ pkgs.kdePackages.kwin-x11 ];
   services.orca.enable = false;
 
   # prevent rebuilding xwayland

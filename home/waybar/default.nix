@@ -10,6 +10,21 @@
 {
   programs.waybar = {
     enable = true;
+    package = pkgs.waybar.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [
+        # Fix alignment of custom modules
+        (pkgs.fetchpatch {
+          url = "https://github.com/Alexays/Waybar/pull/5346.patch";
+          hash = "sha256-xV6Zx3gWyjtjpO1NX0awAxj/bRlsmzux/8010vJJOGk=";
+        })
+
+        # Fix alignment of niri/workspaces icons
+        (pkgs.fetchpatch {
+          url = "https://github.com/Alexays/Waybar/pull/5501.patch";
+          hash = "sha256-2LP9QUsJ3UYlOd85qa60qCddATLeLnQNBIyXe+VuL60=";
+        })
+      ];
+    });
     style =
       let
         colorizer = inputs.nix-colorizer;

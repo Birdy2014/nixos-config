@@ -2,7 +2,7 @@
   config,
   lib,
   osConfig,
-  pkgsUnstable,
+  pkgs,
   ...
 }:
 
@@ -124,7 +124,7 @@
 
       bindkey '^R' history-incremental-pattern-search-backward
 
-      eval "$(${lib.getExe pkgsUnstable.deja} init zsh)"
+      eval "$(${lib.getExe pkgs.deja} init zsh)"
     '';
 
     envExtra = /* zsh */ ''

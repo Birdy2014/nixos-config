@@ -1,9 +1,4 @@
-{
-  lib,
-  pkgs,
-  pkgsUnstable,
-  ...
-}:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -43,14 +38,9 @@
     };
     podman.enable = true;
     programs.neovim.full = true;
-    scan.enable = true;
     sshd.enable = false;
     systemd-boot.enable = true;
   };
-
-  # https://github.com/NixOS/nixpkgs/issues/280785
-  boot.initrd.systemd.enable = lib.mkForce false;
-  boot.plymouth.enable = lib.mkForce false;
 
   boot.initrd.availableKernelModules = [
     "nvme"
@@ -83,7 +73,7 @@
     gimp3
     mcomix
     feishin
-    pkgsUnstable.jellyfin-mpv-shim
+    jellyfin-mpv-shim
 
     signal-desktop
   ];

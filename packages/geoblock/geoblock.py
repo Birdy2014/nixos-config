@@ -47,9 +47,7 @@ def build_table(countries: list[str]) -> str:
         ip saddr @geoip-ipv4 drop
         ip6 saddr @geoip-ipv6 drop
     }}
-}}""".format(
-        ipv4=", ".join(ipv4), ipv6=", ".join(ipv6)
-    )
+}}""".format(ipv4=", ".join(ipv4), ipv6=", ".join(ipv6))
 
     return table
 
