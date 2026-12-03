@@ -20,6 +20,12 @@
       AUTH_LDAP_GROUP_BASE_DN = "ou=groups,dc=mvogel,dc=dev";
       AUTH_LDAP_REQUIRE_GROUP = "cn=paperless,ou=groups,dc=mvogel,dc=dev";
     };
+
+    extraPythonPackages =
+      ps: with ps; [
+        django-auth-ldap
+        python-ldap
+      ];
   };
 
   systemd.services =
