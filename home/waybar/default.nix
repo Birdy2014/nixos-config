@@ -23,6 +23,12 @@
           url = "https://github.com/Alexays/Waybar/pull/5501.patch";
           hash = "sha256-2LP9QUsJ3UYlOd85qa60qCddATLeLnQNBIyXe+VuL60=";
         })
+
+        # Fix backlight module visibility on desktop
+        (pkgs.fetchpatch {
+          url = "https://github.com/Alexays/Waybar/pull/5474.diff";
+          hash = "sha256-AOfuFXxGgBHdK5fsDYAC15g/dCAYahgFAtXJ1Dt5mmg=";
+        })
       ];
     });
     style =
