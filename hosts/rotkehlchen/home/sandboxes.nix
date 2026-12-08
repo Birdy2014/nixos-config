@@ -36,6 +36,7 @@
         network
         notifications
         (readwrite-xdg "vesktop")
+        (bind-home-dirs false)
       ]
     ))
   ];

@@ -99,6 +99,17 @@ let
               done
             done
           '');
+
+        bind-home-dirs =
+          writable:
+          with jail.combinators;
+          include-once "bind-home" (add-runtime /* bash */ ''
+            for file in ~/*; do
+              if [[ -d "$file" ]]; then
+                RUNTIME_ARGS+=(${if writable then "--bind" else "--ro-bind"} "$file" "$file")
+              fi
+            done
+          '');
       };
   };
 
