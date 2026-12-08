@@ -47,42 +47,25 @@
 
       profiles = [
         {
-          name = "default_ip_remediation";
-          filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Ip'" ];
-          decisions = [
-            {
-              type = "ban";
-              duration = "4h";
-            }
-          ];
-          notifications = [ "ntfy" ];
-          on_success = "break";
-        }
-        {
-          name = "default_range_remediation";
-          filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Range'" ];
-          decisions = [
-            {
-              type = "ban";
-              duration = "4h";
-            }
-          ];
-          notifications = [ "ntfy" ];
+          name = "pid_alert";
+          filters = [ "Alert.GetScope() == 'pid'" ];
+          decisions = [ ];
+          notifications = [ "ntfy-auditd" ];
           on_success = "break";
         }
       ];
     };
   };
 
-  sops.templates."crowdsec-ntfy-notification" = {
-    path = "/etc/crowdsec/notifications/ntfy.yaml";
+  sops.templates."crowdsec-notification-ntfy-auditd" = {
+    path = "/etc/crowdsec/notifications/ntfy-auditd.yaml";
     owner = config.services.crowdsec.user;
     group = config.services.crowdsec.group;
     mode = "0600";
     restartUnits = [ "crowdsec.service" ];
     content = ''
       type: http
-      name: ntfy
+      name: ntfy-auditd
       log_level: info
 
       url: https://ntfy.mvogel.dev/monitoring
@@ -90,15 +73,18 @@
 
       headers:
         Authorization: Bearer ${config.sops.placeholder.ntfy-sender-token}
-        Title: "CrowdSec alert"
+        Title: "CrowdSec auditd alert"
         Priority: high
         Tags: warning,shield
         Content-Type: text/plain
 
-      format: |-
-        {{- range . }}
-        Scenario: {{ .Scenario }}
-        {{ .Message }}
+      format: |
+        {{ range . -}}
+        {{$alert := . }}
+        *{{$alert.Scenario}}*
+        {{ range .Events }}
+        `{{.GetMeta "exe"}}` invoked by parent process `{{.GetMeta "parent_progname"}}` (uid={{.GetMeta "uid"}})
+        {{ end -}}
         {{- end }}
     '';
   };
