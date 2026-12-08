@@ -17,13 +17,13 @@ let
 in
 buildNpmPackage rec {
   pname = "improglycerin";
-  version = "2026-11-18";
+  version = "2026-12-08";
 
   src = fetchFromGitHub {
     owner = "Birdy2014";
     repo = "improglycerin.de";
-    rev = "7776f1209711be0badd58b471331fd220daf491a";
-    hash = "sha256-SIAVWEGo7OzeUQ1N8VGObzFVavRJoqMFLdL5FSMD53A=";
+    rev = "2b6f512c457b474ea7b8ad930d2fe202f387df66";
+    hash = "sha256-4QPkFHznP+ZZOYA2a7+Trwn968M+RdU+yNsjCGDDktw=";
   };
 
   npmDepsHash = "sha256-Zpr9ejc3RA5UqgImCE/xHuW8y+DVROVLxVU2VVOqN5k=";
