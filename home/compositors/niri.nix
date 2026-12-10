@@ -1,19 +1,14 @@
 {
   config,
-  inputs,
   osConfig,
   lib,
   pkgs,
   ...
 }:
 
-# TODO: idle inhibit: something like https://git.madhouse-project.org/algernon/ala-lape
-
 {
-  imports = [ inputs.niri-flake.homeModules.niri ];
-
   config = lib.mkIf osConfig.my.desktop.enable {
-    programs.niri =
+    wayland.windowManager.niri =
       let
         terminal = "foot";
         color-focused-background = config.my.theme.accent-background;
@@ -24,14 +19,10 @@
       in
       {
         enable = true;
-        package = pkgs.niri;
 
         settings = {
           input = {
-            focus-follows-mouse = {
-              enable = true;
-              max-scroll-amount = "10%";
-            };
+            focus-follows-mouse._props.max-scroll-amount = "10%";
 
             keyboard.xkb = {
               layout = "de";
@@ -41,45 +32,27 @@
             };
 
             touchpad = {
-              natural-scroll = false;
-              dwt = true;
+              tap = { };
+              dwt = { };
             };
           };
 
-          outputs."PNP(AOC) U34G2G4R3 0x00001553" = {
-            mode = {
-              height = 1440;
-              width = 3440;
-              refresh = 120.0;
-            };
+          output = {
+            _args = [ "PNP(AOC) U34G2G4R3 0x00001553" ];
+            mode = "3440x1440@120.0";
             layout.default-column-width.proportion = 1. / 3.;
           };
 
-          workspaces = lib.listToAttrs (
-            map (n: {
-              name = "0" + toString n;
-              value.open-on-output = osConfig.my.desktop.screens.primary;
-            }) (lib.range 1 6)
-          );
-
           cursor.hide-after-inactive-ms = 5000;
 
-          prefer-no-csd = true;
+          prefer-no-csd = { };
 
           overview = {
             backdrop-color = color-background-dark;
-            workspace-shadow.enable = false;
+            workspace-shadow.off = { };
           };
 
-          hotkey-overlay.skip-at-startup = true;
-
-          # Why do these have to be set?
-          gestures.hot-corners = {
-            bottom-left = false;
-            bottom-right = false;
-            top-left = false;
-            top-right = false;
-          };
+          hotkey-overlay.skip-at-startup = { };
 
           screenshot-path = "${config.xdg.userDirs.pictures}/screenshots/%Y-%m-%d_%H-%M-%S.png";
 
@@ -87,27 +60,28 @@
             gaps = 10;
 
             focus-ring = {
-              enable = true;
+              on = { };
               width = 4;
-              active.color = color-focused-background;
-              urgent.color = color-urgent;
+              active-color = color-focused-background;
+              urgent-color = color-urgent;
             };
 
             tab-indicator = {
-              active.color = color-focused-background;
-              inactive.color = color-focused-inactive;
+              on = { };
+              active-color = color-focused-background;
+              inactive-color = color-focused-inactive;
               position = "top";
               width = 8.0;
-              hide-when-single-tab = true;
-              place-within-column = true;
+              hide-when-single-tab = { };
+              place-within-column = { };
             };
 
-            preset-column-widths = [
-              { proportion = 1. / 4.; }
-              { proportion = 1. / 3.; }
-              { proportion = 1. / 2.; }
-              { proportion = 2. / 3.; }
-              { proportion = 3. / 4.; }
+            preset-column-widths._children = map (proportion: { inherit proportion; }) [
+              (1. / 4.)
+              (1. / 3.)
+              (1. / 2.)
+              (2. / 3.)
+              (3. / 4.)
             ];
 
             default-column-width.proportion = 1. / 2.;
@@ -123,259 +97,330 @@
             QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
           };
 
-          switch-events.lid-close.action.spawn = [
+          switch-events.lid-close.spawn = [
             "${pkgs.swaylock}/bin/swaylock"
             "-f"
           ];
 
-          xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
-
-          window-rules = [
-            {
-              clip-to-geometry = true;
-              shadow = {
-                enable = true;
-                softness = 20;
-                spread = 5;
+          _children =
+            map (n: {
+              workspace = {
+                _args = [ "0${toString n}" ];
+                open-on-output = lib.mkIf (
+                  osConfig.my.desktop.screens.primary != null
+                ) osConfig.my.desktop.screens.primary;
               };
-            }
-            {
-              matches = [ { is-window-cast-target = true; } ];
-              shadow.color = color-red;
-            }
-            {
-              matches = [ { app-id = "^thunderbird$"; } ];
-              open-on-workspace = "05";
-              open-maximized = true;
-              open-focused = false;
-            }
-            {
-              matches = [
-                {
+            }) (lib.range 1 6)
+            ++ map (rule: { window-rule = rule; }) [
+              {
+                clip-to-geometry = true;
+                shadow = {
+                  softness = 20;
+                  spread = 5;
+                };
+              }
+              {
+                match._props.is-window-cast-target = true;
+                shadow.color = color-red;
+              }
+              {
+                match._props.app-id = "^thunderbird$";
+                open-on-workspace = "05";
+                open-maximized = true;
+                open-focused = false;
+              }
+              {
+                match._props = {
                   app-id = "^thunderbird$";
                   title = "^Verfassen: ";
-                }
-              ];
-              open-maximized = false;
-              default-column-width.proportion = 0.5;
-              open-focused = true;
-            }
-            {
-              matches = [ { app-id = "^vesktop$"; } ];
-              open-on-workspace = "05";
-              default-column-width.proportion = 1. / 2.;
-              open-focused = false;
-            }
-            {
-              matches = [ { app-id = "^element-desktop$"; } ];
-              open-on-workspace = "05";
-              default-column-width.proportion = 1. / 2.;
-              open-focused = false;
-            }
-            {
-              matches = [
-                {
-                  # x11 class
-                  app-id = "^steam$";
-                }
-              ];
-              open-on-workspace = "06";
-              open-maximized = true;
-            }
-            {
-              matches = [ { app-id = "^xdg-desktop-portal-gtk$"; } ];
-              open-floating = true;
-            }
-            {
-              matches = [ { app-id = "^org.kde.kdeconnect.handler$"; } ];
-              open-floating = true;
-            }
-            {
-              matches = [ { app-id = "^zoom$"; } ];
-              open-floating = true;
-            }
-            {
-              matches = [ { app-id = "^mpv$"; } ];
-              open-floating = true;
-            }
-          ];
-
-          layer-rules = [
-            {
-              matches = [ { namespace = "^awww-daemon$"; } ];
-              place-within-backdrop = true;
-            }
-          ];
+                };
+                open-maximized = false;
+                default-column-width.proportion = 0.5;
+                open-focused = true;
+              }
+              {
+                match._props.app-id = "^vesktop$";
+                open-on-workspace = "05";
+                default-column-width.proportion = 1. / 2.;
+                open-focused = false;
+              }
+              {
+                match._props.app-id = "^element-desktop$";
+                open-on-workspace = "05";
+                default-column-width.proportion = 1. / 2.;
+                open-focused = false;
+              }
+              {
+                # x11 class
+                match._props.app-id = "^steam$";
+                open-on-workspace = "06";
+                open-maximized = true;
+              }
+              {
+                match._props.app-id = "^xdg-desktop-portal-gtk$";
+                open-floating = true;
+              }
+              {
+                match._props.app-id = "^org.kde.kdeconnect.handler$";
+                open-floating = true;
+              }
+              {
+                match._props.app-id = "^zoom$";
+                open-floating = true;
+              }
+              {
+                match._props.app-id = "^mpv$";
+                open-floating = true;
+              }
+            ]
+            ++ map (rule: { layer-rule = rule; }) [
+              {
+                match._props.namespace = "^awww-daemon$";
+                place-within-backdrop = true;
+              }
+            ];
 
           binds =
-            with config.lib.niri.actions;
-            {
-              "Mod+Shift+ssharp".action = show-hotkey-overlay;
+            lib.mapAttrs
+              (
+                _: bind:
+                bind
+                // {
+                  _props = (bind._props or { }) // {
+                    allow-inhibiting = false;
+                  };
+                }
+              )
+              {
+                # Moving Windows
+                "Mod+H".focus-column-left = { };
+                "Mod+J".focus-window-down = { };
+                "Mod+K".focus-window-up = { };
+                "Mod+L".focus-column-right = { };
+                "Mod+Shift+H".move-column-left = { };
+                "Mod+Shift+J".move-window-down = { };
+                "Mod+Shift+K".move-window-up = { };
+                "Mod+Shift+L".move-column-right = { };
 
-              # Moving Windows
-              "Mod+H".action = focus-column-left;
-              "Mod+J".action = focus-window-down;
-              "Mod+K".action = focus-window-up;
-              "Mod+L".action = focus-column-right;
-              "Mod+Shift+H".action = move-column-left;
-              "Mod+Shift+J".action = move-window-down;
-              "Mod+Shift+K".action = move-window-up;
-              "Mod+Shift+L".action = move-column-right;
+                "Mod+Tab".focus-workspace-previous = { };
 
-              "Mod+Tab".action = focus-workspace-previous;
+                "Mod+WheelScrollDown" = {
+                  _props.cooldown-ms = 150;
+                  focus-column-right = { };
+                };
+                "Mod+WheelScrollUp" = {
+                  _props.cooldown-ms = 150;
+                  focus-column-left = { };
+                };
+                "Mod+Shift+WheelScrollDown" = {
+                  _props.cooldown-ms = 150;
+                  move-column-right = { };
+                };
+                "Mod+Shift+WheelScrollUp" = {
+                  _props.cooldown-ms = 150;
+                  move-column-left = { };
+                };
 
-              "Mod+WheelScrollDown" = {
-                cooldown-ms = 150;
-                action = focus-column-right;
-              };
-              "Mod+WheelScrollUp" = {
-                cooldown-ms = 150;
-                action = focus-column-left;
-              };
-              "Mod+Shift+WheelScrollDown" = {
-                cooldown-ms = 150;
-                action = move-column-right;
-              };
-              "Mod+Shift+WheelScrollUp" = {
-                cooldown-ms = 150;
-                action = move-column-left;
-              };
-
-              # Start Applications
-              "Mod+Q".action = close-window;
-              "Mod+Return".action = spawn terminal;
-              "Mod+D".action =
-                spawn "rofi" "-show" "combi" "-terminal" terminal "-run-command" "niri msg action spawn -- {cmd}"
+                # Start Applications
+                "Mod+Q".close-window = { };
+                "Mod+Return".spawn = [ terminal ];
+                "Mod+D".spawn = [
+                  "rofi"
+                  "-show"
+                  "combi"
+                  "-terminal"
+                  terminal
+                  "-run-command"
+                  "niri msg action spawn -- {cmd}"
                   "-run-shell-command"
-                  "niri msg action spawn -- {terminal} {cmd}";
-              "Mod+Ctrl+W".action = spawn "firefox";
-              "Mod+Ctrl+Y".action = spawn "firefox" "-p" "persistent";
-              "Mod+Ctrl+N".action = spawn terminal "${pkgs.lf}/bin/lf";
-              "Mod+Ctrl+E".action = spawn "neovide" "--grid" "140x60";
-              "Print".action.screenshot-screen = [ ]; # FIXME: Replace with `.. = screenshot-screen` when https://github.com/sodiboo/niri-flake/pull/1078 is merged
-              "Shift+Print".action.screenshot = [ ];
-              "Ctrl+Print".action.screenshot-window = [ ];
+                  "niri msg action spawn -- {terminal} {cmd}"
+                ];
+                "Mod+Ctrl+W".spawn = [ "firefox" ];
+                "Mod+Ctrl+Y".spawn = [
+                  "firefox"
+                  "-p"
+                  "persistent"
+                ];
+                "Mod+Ctrl+N".spawn = [
+                  terminal
+                  "${pkgs.lf}/bin/lf"
+                ];
+                "Mod+Ctrl+E".spawn = [
+                  "neovide"
+                  "--grid"
+                  "140x60"
+                ];
+                "Print".screenshot-screen = [ ];
+                "Shift+Print".screenshot = [ ];
+                "Ctrl+Print".screenshot-window = [ ];
 
-              # layout
-              "Mod+W".action = toggle-column-tabbed-display;
-              "Mod+odiaeresis".action = consume-or-expel-window-left;
-              "Mod+adiaeresis".action = consume-or-expel-window-right;
-              "Mod+Ctrl+H".action = switch-preset-column-width-back;
-              "Mod+Ctrl+L".action = switch-preset-column-width;
-              "Mod+R".action = expand-column-to-available-width;
-              "Mod+Ctrl+K".action = set-window-height "-5%";
-              "Mod+Ctrl+J".action = set-window-height "+5%";
-              "Mod+C".action = center-column;
-              "Mod+Shift+F".action = fullscreen-window;
-              "Mod+F".action = maximize-column;
-              "Mod+Space".action = switch-focus-between-floating-and-tiling;
-              "Mod+Shift+Space".action = toggle-window-floating;
-              "Mod+Shift+tab".action = toggle-overview;
+                # layout
+                "Mod+W".toggle-column-tabbed-display = { };
+                "Mod+odiaeresis".consume-or-expel-window-left = { };
+                "Mod+adiaeresis".consume-or-expel-window-right = { };
+                "Mod+Ctrl+H".switch-preset-column-width-back = { };
+                "Mod+Ctrl+L".switch-preset-column-width = { };
+                "Mod+R".expand-column-to-available-width = { };
+                "Mod+Ctrl+K".set-window-height = "-5%";
+                "Mod+Ctrl+J".set-window-height = "+5%";
+                "Mod+C".center-column = { };
+                "Mod+Shift+F".fullscreen-window = { };
+                "Mod+F".maximize-column = { };
+                "Mod+Space".switch-focus-between-floating-and-tiling = { };
+                "Mod+Shift+Space".toggle-window-floating = { };
+                "Mod+Shift+tab".toggle-overview = { };
 
-              # workspaces
-              "Mod+I".action = focus-workspace-up;
-              "Mod+U".action = focus-workspace-down;
-              "Mod+Shift+I".action = move-column-to-workspace-up;
-              "Mod+Shift+U".action = move-column-to-workspace-down;
-              "Mod+1".action = focus-workspace 1;
-              "Mod+2".action = focus-workspace 2;
-              "Mod+3".action = focus-workspace 3;
-              "Mod+4".action = focus-workspace 4;
-              "Mod+5".action = focus-workspace 5;
-              "Mod+6".action = focus-workspace 6;
-              "Mod+7".action = focus-workspace 7;
-              "Mod+8".action = focus-workspace 8;
-              "Mod+9".action = focus-workspace 9;
-              "Mod+0".action = focus-workspace 10;
-              # FIXME: Replace with `..action = move-column-to-workspace 1`... when https://github.com/sodiboo/niri-flake/pull/1078 is merged
-              "Mod+Shift+1".action.move-column-to-workspace = 1;
-              "Mod+Shift+2".action.move-column-to-workspace = 2;
-              "Mod+Shift+3".action.move-column-to-workspace = 3;
-              "Mod+Shift+4".action.move-column-to-workspace = 4;
-              "Mod+Shift+5".action.move-column-to-workspace = 5;
-              "Mod+Shift+6".action.move-column-to-workspace = 6;
-              "Mod+Shift+7".action.move-column-to-workspace = 7;
-              "Mod+Shift+8".action.move-column-to-workspace = 8;
-              "Mod+Shift+9".action.move-column-to-workspace = 9;
-              "Mod+Shift+0".action.move-column-to-workspace = 10;
+                # workspaces
+                "Mod+I".focus-workspace-up = { };
+                "Mod+U".focus-workspace-down = { };
+                "Mod+Shift+I".move-column-to-workspace-up = { };
+                "Mod+Shift+U".move-column-to-workspace-down = { };
+                "Mod+1".focus-workspace = 1;
+                "Mod+2".focus-workspace = 2;
+                "Mod+3".focus-workspace = 3;
+                "Mod+4".focus-workspace = 4;
+                "Mod+5".focus-workspace = 5;
+                "Mod+6".focus-workspace = 6;
+                "Mod+7".focus-workspace = 7;
+                "Mod+8".focus-workspace = 8;
+                "Mod+9".focus-workspace = 9;
+                "Mod+0".focus-workspace = 10;
+                # FIXME: Replace with `..action = move-column-to-workspace 1`... when https://github.com/sodiboo/niri-flake/pull/1078 is merged
+                "Mod+Shift+1".move-column-to-workspace = 1;
+                "Mod+Shift+2".move-column-to-workspace = 2;
+                "Mod+Shift+3".move-column-to-workspace = 3;
+                "Mod+Shift+4".move-column-to-workspace = 4;
+                "Mod+Shift+5".move-column-to-workspace = 5;
+                "Mod+Shift+6".move-column-to-workspace = 6;
+                "Mod+Shift+7".move-column-to-workspace = 7;
+                "Mod+Shift+8".move-column-to-workspace = 8;
+                "Mod+Shift+9".move-column-to-workspace = 9;
+                "Mod+Shift+0".move-column-to-workspace = 10;
 
-              # monitors
-              "Mod+Comma".action = focus-monitor-left;
-              "Mod+Period".action = focus-monitor-right;
-              "Mod+Shift+Comma".action = move-column-to-monitor-left;
-              "Mod+Shift+Period".action = move-column-to-monitor-right;
+                # monitors
+                "Mod+Comma".focus-monitor-left = { };
+                "Mod+Period".focus-monitor-right = { };
+                "Mod+Shift+Comma".move-column-to-monitor-left = { };
+                "Mod+Shift+Period".move-column-to-monitor-right = { };
 
-              # System
-              "Mod+Ctrl+Alt+Q".action = quit;
-              "Mod+Ctrl+Alt+L".action =
-                spawn-sh "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && loginctl lock-session";
-              "Mod+Ctrl+Alt+S".action =
-                spawn-sh "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && systemctl suspend";
-              "Mod+Ctrl+Alt+P".action = spawn "systemctl" "poweroff";
-              "Mod+Ctrl+Alt+R".action = spawn "systemctl" "reboot";
-              "Mod+Ctrl+Alt+H".action =
-                spawn-sh "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && systemctl hibernate";
+                # System
+                "Mod+Ctrl+Alt+Q".quit = { };
+                "Mod+Ctrl+Alt+L".spawn-sh =
+                  "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && loginctl lock-session";
+                "Mod+Ctrl+Alt+S".spawn-sh =
+                  "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && systemctl suspend";
+                "Mod+Ctrl+Alt+P".spawn = [
+                  "systemctl"
+                  "poweroff"
+                ];
+                "Mod+Ctrl+Alt+R".spawn = [
+                  "systemctl"
+                  "reboot"
+                ];
+                "Mod+Ctrl+Alt+H".spawn-sh =
+                  "systemctl --user --quiet start swayidle.service && pkill -SIGRTMIN+10 waybar && systemctl hibernate";
 
-              # Multimedia Keys
-              "Mod+M" = {
-                action = spawn "${pkgs.wireplumber}/bin/wpctl" "set-mute" "@DEFAULT_SOURCE@" "toggle";
-                allow-when-locked = true;
-              };
-              "XF86AudioMicMute" = {
-                action = spawn "${pkgs.wireplumber}/bin/wpctl" "set-mute" "@DEFAULT_SOURCE@" "toggle";
-                allow-when-locked = true;
-              };
-              "XF86AudioMute" = {
-                action = spawn "${pkgs.wireplumber}/bin/wpctl" "set-mute" "@DEFAULT_SINK@" "toggle";
-                allow-when-locked = true;
-              };
-              "XF86AudioLowerVolume" = {
-                action = spawn "${pkgs.wireplumber}/bin/wpctl" "set-volume" "@DEFAULT_SINK@" "1%-" "--limit" (
-                  toString (osConfig.my.home.max-volume / 100.0)
-                );
-                allow-when-locked = true;
-              };
-              "XF86AudioRaiseVolume" = {
-                action = spawn "${pkgs.wireplumber}/bin/wpctl" "set-volume" "@DEFAULT_SINK@" "1%+" "--limit" (
-                  toString (osConfig.my.home.max-volume / 100.0)
-                );
-                allow-when-locked = true;
-              };
-              "XF86AudioPlay" = {
-                action = spawn "playerctl-current" "play-pause";
-                allow-when-locked = true;
-              };
-              "XF86AudioPrev" = {
-                action = spawn "playerctl-current" "previous";
-                allow-when-locked = true;
-              };
-              "XF86AudioNext" = {
-                action = spawn "playerctl-current" "next";
-                allow-when-locked = true;
-              };
-              "XF86MonBrightnessDown" = {
-                action = spawn "${pkgs.brightnessctl}/bin/brightnessctl" "set" "5%-";
-                allow-when-locked = true;
-              };
-              "XF86MonBrightnessUp" = {
-                action = spawn "${pkgs.brightnessctl}/bin/brightnessctl" "set" "+5%";
-                allow-when-locked = true;
-              };
+                # Multimedia Keys
+                "Mod+M" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.wireplumber}/bin/wpctl"
+                    "set-mute"
+                    "@DEFAULT_SOURCE@"
+                    "toggle"
+                  ];
+                };
+                "XF86AudioMicMute" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.wireplumber}/bin/wpctl"
+                    "set-mute"
+                    "@DEFAULT_SOURCE@"
+                    "toggle"
+                  ];
+                };
+                "XF86AudioMute" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.wireplumber}/bin/wpctl"
+                    "set-mute"
+                    "@DEFAULT_SINK@"
+                    "toggle"
+                  ];
+                };
+                "XF86AudioLowerVolume" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.wireplumber}/bin/wpctl"
+                    "set-volume"
+                    "@DEFAULT_SINK@"
+                    "1%-"
+                    "--limit"
+                    (toString (osConfig.my.home.max-volume / 100.0))
+                  ];
+                };
+                "XF86AudioRaiseVolume" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.wireplumber}/bin/wpctl"
+                    "set-volume"
+                    "@DEFAULT_SINK@"
+                    "1%+"
+                    "--limit"
+                    (toString (osConfig.my.home.max-volume / 100.0))
+                  ];
+                };
+                "XF86AudioPlay" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "playerctl-current"
+                    "play-pause"
+                  ];
+                };
+                "XF86AudioPrev" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "playerctl-current"
+                    "previous"
+                  ];
+                };
+                "XF86AudioNext" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "playerctl-current"
+                    "next"
+                  ];
+                };
+                "XF86MonBrightnessDown" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.brightnessctl}/bin/brightnessctl"
+                    "set"
+                    "5%-"
+                  ];
+                };
+                "XF86MonBrightnessUp" = {
+                  _props.allow-when-locked = true;
+                  spawn = [
+                    "${pkgs.brightnessctl}/bin/brightnessctl"
+                    "set"
+                    "+5%"
+                  ];
+                };
 
-              # misc
-              "Mod+Shift+Z".action = toggle-keyboard-shortcuts-inhibit;
-              "Mod+Alt+1".action =
-                spawn-sh "niri msg action set-window-width 3440; niri msg action set-window-height 1440";
-              "Mod+Alt+2".action =
-                spawn-sh "niri msg action set-window-width 2560; niri msg action set-window-height 1080";
-              "Mod+Alt+3".action =
-                spawn-sh "niri msg action set-window-width 2560; niri msg action set-window-height 1440";
-              "Mod+Alt+4".action =
-                spawn-sh "niri msg action set-window-width 1920; niri msg action set-window-height 1080";
-              "Mod+Alt+5".action =
-                spawn-sh "niri msg action set-window-width 1280; niri msg action set-window-height 720";
-            }
-            |> lib.mapAttrs (_: bind: bind // { allow-inhibiting = false; });
+                # misc
+                "Mod+Shift+Z".toggle-keyboard-shortcuts-inhibit = { };
+                "Mod+Alt+1".spawn-sh =
+                  "niri msg action set-window-width 3440; niri msg action set-window-height 1440";
+                "Mod+Alt+2".spawn-sh =
+                  "niri msg action set-window-width 2560; niri msg action set-window-height 1080";
+                "Mod+Alt+3".spawn-sh =
+                  "niri msg action set-window-width 2560; niri msg action set-window-height 1440";
+                "Mod+Alt+4".spawn-sh =
+                  "niri msg action set-window-width 1920; niri msg action set-window-height 1080";
+                "Mod+Alt+5".spawn-sh =
+                  "niri msg action set-window-width 1280; niri msg action set-window-height 720";
+              };
         };
       };
 
@@ -404,7 +449,7 @@
       enable = true;
       timeouts =
         let
-          niri = lib.getExe config.programs.niri.package;
+          niri = lib.getExe config.wayland.windowManager.niri.package;
         in
         [
           {

@@ -25,19 +25,6 @@
       inputs.nixpkgs.follows = "";
     };
 
-    niri-flake = {
-      # https://github.com/sodiboo/niri-flake/pull/1548
-      url = "github:sodiboo/niri-flake/very-refactor";
-      inputs = {
-        nixpkgs.follows = "nixpkgs-unstable";
-        nixpkgs-stable.follows = "nixpkgs";
-        niri-stable.follows = "";
-        niri-unstable.follows = "";
-        xwayland-satellite-stable.follows = "";
-        xwayland-satellite-unstable.follows = "";
-      };
-    };
-
     nixos-pull-deploy = {
       url = "github:Birdy2014/nixos-pull-deploy";
       inputs.nixpkgs.follows = "nixpkgs";

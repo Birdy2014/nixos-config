@@ -47,10 +47,9 @@
       wallpaper = "${pkgs.nixos-artwork.wallpapers.gear}/share/backgrounds/nixos/nix-wallpaper-gear.png";
     in
     {
-      wayland.windowManager.sway.extraConfig = "output * bg ${wallpaper} fill";
-      programs.niri.settings.spawn-at-startup = [
+      wayland.windowManager.niri.settings._children = [
         {
-          command = [
+          spawn-at-startup = [
             "awww"
             "img"
             wallpaper
