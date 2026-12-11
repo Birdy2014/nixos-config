@@ -102,6 +102,8 @@
             "-f"
           ];
 
+          gestures.hot-corners.off = { };
+
           _children =
             map (n: {
               workspace = {
