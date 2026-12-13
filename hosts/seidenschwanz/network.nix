@@ -24,6 +24,8 @@
 
       # defaults to false because IPv6Forwarding is enabled
       networkConfig.IPv6AcceptRA = true;
+
+      linkConfig.RequiredForOnline = "routable";
     };
   };
 

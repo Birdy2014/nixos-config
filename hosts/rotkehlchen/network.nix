@@ -30,6 +30,7 @@
         MulticastDNS = true;
         DNSOverTLS = true;
       };
+      linkConfig.RequiredForOnline = "routable";
     };
   };
 

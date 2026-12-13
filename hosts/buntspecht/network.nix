@@ -25,6 +25,7 @@
           GatewayOnLink = true;
         }
       ];
+      linkConfig.RequiredForOnline = "routable";
     };
   };
 }
