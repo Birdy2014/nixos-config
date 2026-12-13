@@ -2,18 +2,30 @@
 
 {
   systemd.user.services.flake-update.Service.ExecStart = pkgs.writeShellScript "flake-update" ''
-    if [[ "$(( 10#$(date '+%s') - $(${lib.getExe pkgs.nix} eval --json /etc/nixos#nixosConfigurations.rotkehlchen._module.specialArgs.inputs.nixpkgs.lastModified) ))" -lt 432000 ]]; then
-      echo 'flake inputs not updated'
+    send_notification() {
+      echo "$1: $2"
       ${lib.getExe' pkgs.dbus "dbus-send"} --system / net.nuetzlich.SystemNotifications.Notify \
-        'string:nixos config' 'string:flake inputs not updated'
+        "string:$1" "string:$2"
+    }
+
+    git="${lib.getExe pkgs.git}"
+    nix="${lib.getExe pkgs.nix}"
+
+    if [[ "$(( 10#$(date '+%s') - $($nix eval --json /etc/nixos#nixosConfigurations.rotkehlchen._module.specialArgs.inputs.nixpkgs.lastModified) ))" -lt 432000 ]]; then
+      send_notification 'flake update failed' 'inputs too recent'
       exit
     fi
 
     cd /etc/nixos
-    ${lib.getExe pkgs.nix} flake update --commit-lock-file
-    echo 'flake inputs updated'
-    ${lib.getExe' pkgs.dbus "dbus-send"} --system / net.nuetzlich.SystemNotifications.Notify \
-      'string:nixos config' 'string:flake inputs updated'
+
+    if [[ "$($git rev-parse --abbrev-ref HEAD)" != 'main' ]]; then
+      send_notification 'flake update failed' 'wrong branch checked out'
+      exit
+    fi
+
+    $nix flake update --commit-lock-file
+    $git push
+    send_notification 'nixos config' 'flake inputs updated'
   '';
 
   systemd.user.timers.flake-update = {
