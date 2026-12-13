@@ -40,18 +40,16 @@
           mmproj = "${dir}/${model}/${mmproj}.gguf";
         };
 
-        qwen3Options = {
-          reasoning-preserve = false;
-          reasoning-effort = "medium";
-
-          ctx-size = 150000;
-        };
-
-        gemma4Options = {
-          # Needed for images to work with gemma 4
-          ubatch-size = 2048;
-
+        qwen4MoeOptions = {
           ctx-size = 200000;
+
+          reasoning-preserve = false;
+          reasoning-effort = "high";
+
+          # Load ngram table to RAM
+          lazy-mode = "off";
+          load-mode = "none";
+          override-tensor = "per_layer_token_embd=CPU";
         };
       in
       {
@@ -69,16 +67,34 @@
         };
 
         # Qwen 3.8
-        "Qwen3.8-27B-UD-IQ4_XS" = qwen3Options // modelMmprojOptions "Qwen3.8-27B-UD-IQ4_XS" "mmproj-BF16";
-        "orcarouter_Qwen3.8-27B-Uncensored-IQ4_XS" =
-          qwen3Options
-          // modelMmprojOptions "orcarouter_Qwen3.8-27B-Uncensored-IQ4_XS" "mmproj-orcarouter_Qwen3.8-27B-Uncensored-bf16";
-        "Swift-1.5-Qwen3.8-27B-IQ4_XS" =
-          qwen3Options // modelMmprojOptions "Swift-1.5-Qwen3.8-27B-IQ4_XS" "mmproj-F16";
+        "Qwen3.8-27B-UD-IQ4_XS" = modelMmprojOptions "Qwen3.8-27B-UD-IQ4_XS" "mmproj-BF16" // {
+          reasoning-preserve = false;
+          reasoning-effort = "medium";
+
+          ctx-size = 150000;
+        };
+
+        # Qwen 4
+        "Qwen4-35B-A3B-UD-IQ3_XXS" = qwen4MoeOptions // {
+          model = "${dir}/Qwen4-35B-A3B-UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf";
+          mmproj = "${dir}/Qwen4-35B-A3B-UD-IQ3_XXS/mmproj-BF16.gguf";
+        };
+
+        "Qwen4-35B-A3B-Uncensored-GSQ-RCO-IQ3_S" = qwen4MoeOptions // {
+          model = "${dir}/Qwen4-35B-A3B-Uncensored-GSQ-RCO-IQ3_S/Qwen4-35B-A3B-Uncensored-GSQ-RCO-IQ3_S-00001-of-00002.gguf";
+          ple = "${dir}/Qwen4-35B-A3B-UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf";
+          mmproj = "${dir}/Qwen4-35B-A3B-UD-IQ3_XXS/mmproj-BF16.gguf";
+        };
 
         # Gemma 4
         "gemma-4-26B-A4B-it-UD-IQ4_XS" =
-          gemma4Options // modelMmprojOptions "gemma-4-26B-A4B-it-UD-IQ4_XS" "mmproj-BF16";
+          modelMmprojOptions "gemma-4-26B-A4B-it-UD-IQ4_XS" "mmproj-BF16"
+          // {
+            # Needed for images to work with gemma 4
+            ubatch-size = 2048;
+
+            ctx-size = 262144;
+          };
       };
 
     services.open-webui = {
