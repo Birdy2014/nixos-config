@@ -17,4 +17,17 @@
     proxyWebsockets = true;
     clientMaxBodySize = "50000M";
   };
+
+  # TODO: Remove after https://github.com/NixOS/nixpkgs/pull/601538 is merged
+  nixpkgs.overlays = [
+    (_: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_: pyPrev: {
+          openexr = pyPrev.openexr.overridePythonAttrs {
+            postPatch = ''sed -i 's/==[^"]*"/"/g' pyproject.toml'';
+          };
+        })
+      ];
+    })
+  ];
 }
