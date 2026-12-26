@@ -102,6 +102,9 @@
         WHEEL_LEFT = "ignore";
         WHEEL_RIGHT = "ignore";
 
+        # Disables context menu
+        MBTN_RIGHT = "cycle pause";
+
         u = "cycle-values sub-ass-override force strip no";
         D = "cycle deband";
       }
