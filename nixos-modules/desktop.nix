@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 
@@ -56,6 +57,10 @@
 
     services.udisks2.enable = true;
 
+    # Needed for greetd to load zsh configuration, including environment variables.
+    # Maybe also useful in other cases?
+    programs.zsh.enable = true;
+
     # Needed for mDNS
     networking.firewall.allowedUDPPorts = [ 5353 ];
     services.resolved.settings.Resolve.LLMNR = "false";
@@ -64,5 +69,13 @@
     boot.consoleLogLevel = 3;
     boot.kernelParams = [ "quiet" ];
     boot.plymouth.enable = true;
+
+    services.greetd = lib.mkIf config.my.home.enable {
+      enable = true;
+      settings.default_session = {
+        user = "greeter";
+        command = "${lib.getExe pkgs.tuigreet} --remember --cmd niri-session";
+      };
+    };
   };
 }

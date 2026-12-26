@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  osConfig,
   pkgs,
   ...
 }:
@@ -129,14 +128,6 @@
 
     envExtra = /* zsh */ ''
       [ -d "$HOME/.local/bin" ] && [[ $PATH == *"$HOME/.local/bin"* ]] || export PATH=$HOME/.local/bin:$PATH
-    '';
-
-    loginExtra = lib.mkIf osConfig.my.desktop.enable /* zsh */ ''
-      if [ "$TTY" = "/dev/tty1" ]; then
-        systemd-cat niri-session
-        systemctl --user stop graphical-session.target
-        exit
-      fi
     '';
 
     localVariables = {
