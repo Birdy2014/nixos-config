@@ -26,7 +26,7 @@
   };
 
   config = {
-    boot.kernelPackages = pkgs.linuxKernel.packages.linux_6_18;
+    boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
     boot.swraid.enable = lib.mkForce false;
 
     # https://github.com/NixOS/nixpkgs/issues/250003#issuecomment-3179786204
