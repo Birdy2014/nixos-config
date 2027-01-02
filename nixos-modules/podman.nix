@@ -17,6 +17,9 @@ in
       dockerCompat = true;
     };
 
-    environment.systemPackages = with pkgs; [ distrobox ];
+    environment.systemPackages = with pkgs; [
+      distrobox
+      podman-compose
+    ];
   };
 }
