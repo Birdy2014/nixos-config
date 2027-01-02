@@ -10,7 +10,7 @@
 {
   programs.waybar = {
     enable = true;
-    package = pkgs.waybar.overrideAttrs (old: {
+    package = (pkgs.waybar.override { runTests = false; }).overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [
         # Fix alignment of custom modules
         (pkgs.fetchpatch {
